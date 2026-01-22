@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>pepelnahudi chat</title>
+
+    <link rel="preload" as="image" href="GLEB.jpg">
+    <link rel="preload" as="image" href="SASHA.jpg">
+    <link rel="preload" as="image" href="ALENA.jpg">
+    <link rel="preload" as="image" href="POLINA.jpg">
+    <link rel="preload" as="image" href="symbol.jpg">
+
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* === ВНУТРЕННИЕ СТИЛИ (НИЧЕГО НЕ УДАЛЕНО) === */
+        * {
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            color: #e5e5e5;
+            background: #000;
+            overflow-x: hidden;
+        }
+
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.15) 50%
+            ), linear-gradient(
+                90deg, 
+                rgba(255, 0, 0, 0.03), 
+                rgba(0, 255, 0, 0.01), 
+                rgba(0, 255, 0, 0.03)
+            );
+            background-size: 100% 3px, 3px 100%;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.8) 120%);
+            z-index: 21;
+            pointer-events: none;
+        }
+
+        #ashCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .intro-content {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1s ease-out forwards;
+        }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        body::before {
+            content: "∀̸   ∀̸   ∀̸   ∀̸   ∀̸";
+            position: fixed;
+            inset: -50%;
+            font-size: 100px;
+            color: rgba(255,255,255,0.02);
+            transform: rotate(-20deg);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at center, rgba(0,0,0,0.4), rgba(0,0,0,0.95)),
+                url("symbol.jpg") center/contain no-repeat;
+            animation: breathe 18s ease-in-out infinite;
+            filter: grayscale(100%) contrast(120%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes breathe {
+            0% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.9; }
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 50px 20px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .logo {
+            text-align: center;
+            letter-spacing: 8px;
+            font-size: 44px;
+            margin-bottom: 60px;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(255,255,255,0.1);
+        }
+
+        .admins {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            margin-bottom: 100px;
+        }
+
+        .admin {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #0f0f0f;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-decoration: none;
+            color: inherit;
+            transition: 0.4s;
+            position: relative;
+            z-index: 25;
+        }
+
+        .admin:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255,255,255,0.5);
+            box-shadow: 0 0 20px rgba(255,255,255,0.05);
+        }
+
+        .admin img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            filter: grayscale(100%);
+            transition: 0.3s;
+            object-fit: cover;
+        }
+
+        .admin:hover img { filter: grayscale(0%); }
+
+        .admin-info {
+            position: absolute;
+            bottom: -95px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            background: rgba(0,0,0,0.9);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+            opacity: 0;
+            transition: 0.3s;
+            pointer-events: none;
+            border: 1px solid #222;
+        }
+
+        .admin:hover .admin-info { opacity: 1; }
+
+        .rules {
+            background: rgba(5,5,5,0.85);
+            border: 1px solid #222;
+            border-radius: 14px;
+            padding: 35px;
+            line-height: 1.7;
+            box-shadow: 0 0 60px rgba(0,0,0,0.9);
+        }
+
+        .rules h2 { text-align: center; letter-spacing: 3px; margin-bottom: 25px; }
+        .rules p { color: #ccc; }
+        .rules li { margin-bottom: 10px; }
+
+        .warning {
+            margin-top: 25px;
+            border-top: 1px solid #222;
+            padding-top: 15px;
+            font-size: 14px;
+            opacity: 0.8;
+            color: red;
+        }
+
+        /* === МОБИЛЬНАЯ ВЕРСИЯ (ФИКС РАМОК) === */
+        @media (max-width: 480px) {
+            .admins {
+                display: flex !important;
+                flex-direction: row !important;
+                justify-content: center;
+                gap: 15px;
+                flex-wrap: nowrap !important;
+            }
+
+            .admin {
+                width: 75px !important;
+                height: 75px !important;
+                border-radius: 50% !important; /* ВСЕГДА КРУГ */
+                border: 1px solid rgba(255,255,255,0.1) !important;
+                flex: 0 0 auto;
+            }
+
+            /* Активное состояние на мобилке */
+            .admin.active-mobile {
+                border-color: rgba(255,255,255,0.8) !important;
+                box-shadow: 0 0 15px rgba(255,255,255,0.2) !important;
+                transform: scale(1.1);
+            }
+
+            .admin.active-mobile img {
+                filter: grayscale(0%) !important;
+            }
+
+            .admin-info {
+                position: absolute !important;
+                top: 90px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 160px;
+                display: none;
+                opacity: 0;
+                pointer-events: none;
+                z-index: 100;
+            }
+
+            .admin.active-mobile .admin-info {
+                display: block;
+                opacity: 1;
+            }
+
+            .admins.has-active .admin:not(.active-mobile) {
+                opacity: 0.4;
+                transform: scale(0.9);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
+<audio id="hoverSound" src="https://perforated.ru/files/beep.mp3" preload="auto"></audio>
+<audio id="uiClick" src="https://www.fesliyanstudios.com/play-mp3/6511" preload="auto"></audio>
+
+<canvas id="ashCanvas"></canvas>
+
+<div class="container intro-content">
+
+    <h1 class="logo">PEPELNAHUDI</h1>
+
+    <div class="admins">
+        <a href="https://t.me/etococojambo" target="_blank" class="admin js-admin">
+            <img src="GLEB.jpg">
+            <div class="admin-info">
+                <strong>коко джамбо</strong><br>
+                Модератор<br>
+                @cocojambostranger
+            </div>
+        </a>
+
+        <a href="https://t.me/prodcartney" target="_blank" class="admin js-admin">
+            <img src="SASHA.jpg">
+            <div class="admin-info">
+                <strong>картни</strong><br>
+                Модератор<br>
+                @ma1nantagonist
+            </div>
+        </a>
+
+        <a href="https://t.me/arsyttava" target="_blank" class="admin js-admin">
+            <img src="ALENA.jpg">
+            <div class="admin-info">
+                <strong>алёна</strong><br>
+                Модератор<br>
+                @aamxwq
+            </div>
+        </a>
+
+        <a href="https://t.me/HTTPACOM" target="_blank" class="admin js-admin">
+            <img src="POLINA.jpg">
+            <div class="admin-info">
+                <strong>будашкина</strong><br>
+                Модератор<br>
+                @budashaaa
+            </div>
+        </a>
+    </div>
+
+    <div class="rules">
+        <h2>ПРАВИЛА ЧАТА</h2>
+        <p>При заходе в чат, вы автоматически принимаете правила ниже и обязуетесь их соблюдать.</p>
+        <ol>
+            <li>Запрещено чрезмерное оскорбление, разжигание ненависти в сторону участников.</li>
+            <li>Любое оскорбление артиста, администрации чата</li>
+            <li>Скам, спам, реклама, использование чата в целях рекламы (ник/био/юзернейм).</li>
+            <li>Запрещено распространение музыкальных сливов, чьих то личных данных. Если трек слили, то отправив в чат сам слив, или канал где вы его нашли - вы получите бан.</li>
+            <li>Продажа чего-либо (билетов на концерты, личные вещи и т.д)</li>
+            <li>Запрещено отправлять стикеры, фото, видео с содержанием порнографического, насильственного характера. </li>
+            <li>Отправка чьего-либо номера телефона и номера банковской карты.</li>
+            <li>Обсуждение или упоминание следующих тем: война, расизм, нацизм, детская порнография, политика, самоубийства, и наркотические вещества.</li>
+            <li>Запрещено попрошайничество чего-либо</li>
+        </ol>
+        <div class="warning">Администратор всегда прав.</div>
+    </div>
+</div>
+
+<script>
+/* СКРИПТЫ (ВСЕ СОХРАНЕНО) */
+const adminLinks = document.querySelectorAll('.js-admin');
+const sound = document.getElementById('hoverSound');
+
+adminLinks.forEach(link => {
+    link.addEventListener('mouseenter', () => {
+        sound.currentTime = 0;
+        sound.volume = 0.15;
+        sound.play().catch(() => {});
+    });
+});
+
+const canvas = document.getElementById('ashCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+const mouse = { x: -100, y: -100 };
+window.addEventListener('mousemove', e => {
+    mouse.x = e.x;
+    mouse.y = e.y;
+});
+window.addEventListener('resize', () => {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+});
+
+class Particle {
+    constructor() { this.reset(); }
+    reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = Math.random() - 0.5;
+        this.speedY = Math.random() + 0.2;
+        this.opacity = Math.random() * 0.5 + 0.1;
+    }
+    update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.y > canvas.height) this.y = -10;
+
+        const dx = mouse.x - this.x;
+        const dy = mouse.y - this.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 100) {
+            this.x -= dx / 20;
+            this.y -= dy / 20;
+        }
+    }
+    draw() {
+        ctx.fillStyle = `rgba(255,255,255,${this.opacity})`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+const particles = [];
+for (let i = 0; i < 100; i++) particles.push(new Particle());
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+}
+animate();
+
+const adminsWrap = document.querySelector('.admins');
+adminLinks.forEach(card => {
+    card.addEventListener('click', function (e) {
+        if (window.innerWidth > 480) return;
+
+        if (!this.classList.contains('active-mobile')) {
+            e.preventDefault();
+            adminLinks.forEach(c => c.classList.remove('active-mobile'));
+            this.classList.add('active-mobile');
+            adminsWrap.classList.add('has-active');
+        } else {
+            window.open(this.href, '_blank');
+        }
+    });
+});
+
+document.addEventListener('click', (e) => {
+    if (window.innerWidth <= 480) {
+        if (!e.target.closest('.admin')) {
+            adminLinks.forEach(card => card.classList.remove('active-mobile'));
+            adminsWrap.classList.remove('has-active');
+        }
+    }
+});
+</script>
+
+</body>
+</html>
